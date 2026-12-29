@@ -4,6 +4,7 @@ A phone version of *The Keys*, a two-player abstract strategy game.
 
 - Game design: Damon Stone (playtest rules 1.0.2)
 - Development: Rath
+- Interface art: [UI Pack - Adventure](https://kenney.nl/assets/ui-pack-adventure) by Kenney, CC0 (in `assets/ui`)
 
 Play it here: https://rath-ahnert.github.io/the-Keys/
 

@@ -24,9 +24,9 @@
     const W = window.KEYS_W || {};
     return d === 'samePieceTwice' ? W['one-order-per-piece'] : d === 'order' ? W['second-double'] : d === 'game' ? W[v.game === 's3' ? 'small-3' : 'small-4'] : undefined;
   }
-  let cfg = { mode: 'hard', side: 0, v: Object.assign({}, DEF_V) };
+  let cfg = { mode: 'hard', side: 0, v: Object.assign({}, DEF_V), opt: { undo: true, danger: false } };
   let S = null, R = null, human = [true, false], ai = null, token = 0;
-  let ui = {};
+  let ui = {}, hist = [], marks = new Map(), noClick = 0;
 
   // --- art
   const HULL = '<path d="M3 16h18l-3 5H6z"/>';
@@ -74,8 +74,8 @@
     R = Keys.makeRules(rulesOf(cfg.v)); S = new Keys.State(R);
     if (cfg.mode === 'hot') { human = [true, true]; ai = null; }
     else { const side = cfg.side === 2 ? (Math.random() < 0.5 ? 0 : 1) : cfg.side; human = [side === 0, side === 1]; ai = makeAI(1 - side); }
-    ui = { stage: 'setup', who: human[0] ? 0 : 1, layout: [defaultLayout(0), defaultLayout(1)], swap: null, pick: [], pending: [null, null], actCard: null, actPiece: null, pv: null, note: '' };
-    hide('ovOver'); render();
+    ui = { stage: 'setup', who: human[0] ? 0 : 1, layout: [defaultLayout(0), defaultLayout(1)], swap: null, pick: [], pending: [null, null], actCard: null, actPiece: null, ask: null, pv: null, note: '' };
+    hist = []; hide('ovOver'); render();
   }
   function confirmSetup() {
     if (cfg.mode === 'hot' && ui.who === 0) {
@@ -87,7 +87,8 @@
     beginRound();
   }
   function beginRound() {
-    ui.pending = [null, null]; ui.actCard = null; ui.actPiece = null; ui.pv = null;
+    ui.pending = [null, null]; ui.actCard = null; ui.actPiece = null; ui.ask = null; ui.pv = null;
+    if (cfg.mode === 'hot') hist = [];
     ui.stage = 'select'; ui.who = human[0] ? 0 : 1;
     ui.pick = Keys.bitsOf(S.faceup[ui.who]);
     if (ai) { ai.job = new KeysAI.MatrixJob(S, ai.side, ai.agent.opts.ev, ai.agent.opts.K); pump(token); }
@@ -96,8 +97,12 @@
   function pump(tk) {
     if (tk !== token || !ai || !ai.job) return;
     if (ai.job.run(14)) { if (ui.stage === 'wait') finishSelect(); }
-    else setTimeout(() => pump(tk), 0);
+    else {
+      const bar = $('prog'); if (bar) bar.style.width = progress() + '%';
+      setTimeout(() => pump(tk), 0);
+    }
   }
+  const progress = () => (ai && ai.job ? Math.round(100 * ai.job.k / (ai.job.m * ai.job.n)) : 0);
   function lockOrders() {
     if (ui.pick.length !== 2) return;
     ui.pending[ui.who] = (1 << ui.pick[0]) | (1 << ui.pick[1]); ui.pv = null;
@@ -122,7 +127,7 @@
   }
   function nextTurn() {
     save();
-    ui.actCard = null; ui.actPiece = null;
+    ui.actCard = null; ui.actPiece = null; ui.ask = null;
     if (S.phase === 'over') { ui.stage = 'over'; render(); return showOver(); }
     if (S.phase === 'select') return beginRound();
     if (human[S.turn]) {
@@ -142,8 +147,23 @@
     if (S.phase !== 'resolve' || human[S.turn]) return;
     S.play(ai.agent.move(S)); ui.note = describe(S.lastMove); ui.fresh = true; nextTurn();
   }
-  function play(m) { S.play(m); ui.note = describe(S.lastMove); ui.fresh = true; nextTurn(); }
-  function myMoves() { return S.moves().filter(m => Keys.mCard(m) === ui.actCard); }
+  function play(m) {
+    if (cfg.opt.undo) {
+      if (cfg.mode === 'hot') hist = [];                   // pass and play: only until the other captain replies
+      hist.push({ j: JSON.parse(JSON.stringify(S.toJSON())), note: ui.note });
+    }
+    S.play(m); ui.note = describe(S.lastMove); ui.fresh = true; nextTurn();
+  }
+  function undo() {
+    const h = hist.pop(); if (!h) return;
+    token++; if (ai) ai.job = null;
+    S = Keys.State.fromJSON(h.j); R = S.R;
+    hide('ovOver');
+    ui.stage = 'resolve'; ui.pending = [null, null]; ui.pick = []; ui.pv = null; ui.note = 'Move taken back.';
+    nextTurn();
+  }
+  // Moves open to the captain whose turn it is; with an order tapped, only that order's.
+  function myMoves() { return S.moves().filter(m => ui.actCard === null || Keys.mCard(m) === ui.actCard); }
 
   // --- input
   function tapCard(p, c) {
@@ -159,7 +179,9 @@
       }
       render();
     } else if (ui.stage === 'resolve' && S.phase === 'resolve' && p === S.turn && human[p] && (S.sel[p] >> c & 1)) {
-      ui.actCard = c; ui.actPiece = null; render();
+      ui.actCard = ui.actCard === c && Keys.POP[S.sel[p]] > 1 ? null : c; ui.ask = null;
+      if (ui.actPiece !== null && !myMoves().some(x => Keys.mPiece(x) === ui.actPiece && !Keys.isPass(x))) ui.actPiece = null;
+      render();
     }
   }
   function tapCell(sq) {
@@ -177,63 +199,96 @@
       ui.pv = (b >= 0 && ((b >= 5 ? 1 : 0) === ui.who) && ui.pv !== sq) ? sq : null;
       return render();
     }
-    if (ui.stage !== 'resolve' || S.phase !== 'resolve' || !human[S.turn] || ui.actCard === null) return;
-    const ms = myMoves(), b = S.board[sq];
+    if (ui.stage !== 'resolve' || S.phase !== 'resolve' || !human[S.turn]) return;
+    const ms = myMoves().filter(x => !Keys.isPass(x)), b = S.board[sq];
     if (ui.actPiece !== null) {
-      const m = ms.find(x => Keys.mPiece(x) === ui.actPiece && Keys.mTo(x) === sq);
-      if (m !== undefined) return play(m);
+      const hit = ms.filter(x => Keys.mPiece(x) === ui.actPiece && Keys.mTo(x) === sq);
+      if (hit.length === 1) return play(hit[0]);
+      if (hit.length > 1) { ui.ask = hit; return render(); }   // both orders reach it
     }
-    if (b >= 0 && ms.some(x => Keys.mPiece(x) === b && !Keys.isPass(x))) ui.actPiece = b; else ui.actPiece = null;
+    ui.ask = null;
+    ui.actPiece = b >= 0 && b !== ui.actPiece && ms.some(x => Keys.mPiece(x) === b) ? b : null;
     render();
   }
   function act() {
     if (ui.stage === 'setup') return confirmSetup();
     if (ui.stage === 'select') return lockOrders();
-    if (ui.stage === 'resolve' && ui.actCard !== null) { const m = myMoves().find(Keys.isPass); if (m !== undefined) play(m); }
+    if (ui.stage === 'resolve' && S.phase === 'resolve' && human[S.turn]) { const ps = myMoves().filter(Keys.isPass); if (ps.length === 1) play(ps[0]); }
   }
 
   // --- render
   function render() {
+    const a = document.activeElement, d = a && a.dataset;
+    const keep = !d ? null : d.sq !== undefined ? `.cell[data-sq="${d.sq}"]` : d.c !== undefined ? `.card[data-p="${d.p}"][data-c="${d.c}"]` : null;
     $('roundTag').textContent = S.round ? 'Round ' + S.round : 'Setup';
     renderBoard(); const b = bottom();
     renderStrip($('stripTop'), 1 - b); renderStrip($('stripBot'), b);
     renderStatus(); ui.fresh = false;
+    if (keep) { const el = document.querySelector(keep); if (el && !el.disabled) el.focus(); }
+  }
+  // Squares the other fleet's revealed orders can still reach.
+  function dangerSquares() {
+    const out = new Set();
+    if (!cfg.opt.danger || ui.stage !== 'resolve' || S.phase !== 'resolve') return out;
+    const e = cfg.mode === 'hot' ? 1 - S.turn : ai.side;
+    for (let i = e * 5; i < e * 5 + 5; i++) {
+      if (S.pos[i] < 0 || (!R.v.samePieceTwice && S.lastPiece[e] === i)) continue;
+      for (const c of Keys.bitsOf(S.sel[e])) for (const t of R.targets[c][S.pos[i]]) { const b = S.board[t]; if (!(b >= 0 && (b >= 5 ? 1 : 0) === e)) out.add(t); }
+    }
+    return out;
   }
   function renderBoard() {
     const flip = bottom() === 1, el = $('board'); let h = '';
-    const tg = new Map(); let can = new Set();
-    if (ui.stage === 'resolve' && S.phase === 'resolve' && human[S.turn] && ui.actCard !== null) {
+    const tg = new Map(), can = new Set(), danger = dangerSquares();   // tg: square -> orders that reach it
+    const mark = (t, c) => { if (!tg.has(t)) tg.set(t, []); tg.get(t).push(c); };
+    if (ui.stage === 'resolve' && S.phase === 'resolve' && human[S.turn]) {
       for (const m of myMoves()) {
         if (Keys.isPass(m)) continue;
         can.add(Keys.mPiece(m));
-        if (Keys.mPiece(m) === ui.actPiece) tg.set(Keys.mTo(m), 1);
+        if (Keys.mPiece(m) === ui.actPiece) mark(Keys.mTo(m), Keys.mCard(m));
       }
     } else if (ui.stage === 'select' && ui.pv !== null) {
-      for (const c of ui.pick) for (const t of R.targets[c][ui.pv]) { const b = S.board[t]; if (!(b >= 0 && ((b >= 5 ? 1 : 0) === ui.who))) tg.set(t, 1); }
+      for (const c of ui.pick) for (const t of R.targets[c][ui.pv]) { const b = S.board[t]; if (!(b >= 0 && ((b >= 5 ? 1 : 0) === ui.who))) mark(t, c); }
     }
+    marks = tg;
     const lm = ui.stage === 'setup' ? null : S.lastMove;
     const N = R.N; el.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
     for (let d = 0; d < R.NSQ; d++) {
       const sq = flip ? R.NSQ - 1 - d : d, r = (sq / N) | 0;
-      let cls = 'cell', inner = '', occ = -1;
-      if (r === (N - 1) / 2) cls += ' open';
+      let cls = 'cell', inner = '', occ = -1, say = `row ${r + 1} column ${sq % N + 1}`;
+      if (r === (N - 1) / 2) { cls += ' open'; say += ', open sea'; }
       if (R.HOME[0].includes(sq)) cls += ' hy'; else if (R.HOME[1].includes(sq)) cls += ' hp';
       if (ui.stage === 'setup') { const k = ui.layout[ui.who].indexOf(sq); if (k >= 0) occ = ui.who * 5 + k; }
       else occ = S.board[sq];
       const tp = sq === R.TREASURE[0] ? 0 : sq === R.TREASURE[1] ? 1 : -1;
-      if (tp >= 0) inner += chestHTML(tp);
+      if (tp >= 0) { inner += chestHTML(tp); say += `, ${NAMES[tp]} treasure`; }
       if (occ >= 0) {
+        say += `, ${NAMES[occ >= 5 ? 1 : 0]} ${PN[occ % 5]}`;
         cls += ' occ'; let pc = '';
         if (ui.stage === 'setup' ? ui.swap === sq : (ui.actPiece === occ || ui.pv === sq)) pc = 'sel';
         else if (can.has(occ) && ui.actPiece === null) pc = 'can';
-        if (lm && !lm.pass && lm.to === sq && ui.fresh) pc += ' moved';
         inner += pieceHTML(occ, pc);
       } else if (ui.stage === 'setup' && ui.swap === sq) cls += ' to';
       if (lm && !lm.pass) { if (lm.from === sq) cls += ' from'; if (lm.to === sq) cls += ' to'; }
-      if (tg.has(sq)) cls += ' tgt' + (tp >= 0 && tp !== (ui.stage === 'select' ? ui.who : S.turn) ? ' win' : occ >= 0 ? ' cap' : '');
-      h += `<button class="${cls}" data-sq="${sq}" aria-label="row ${r + 1} column ${sq % N + 1}">${inner}</button>`;
+      if (danger.has(sq)) { cls += ' danger'; say += ', in enemy reach'; }
+      if (tg.has(sq)) {
+        const nums = tg.get(sq).map(c => R.init[c]).sort((x, y) => x - y);
+        const kind = tp >= 0 && tp !== (ui.stage === 'select' ? ui.who : S.turn) ? ' win' : occ >= 0 ? ' cap' : '';
+        cls += ' tgt'; inner += `<i class="mk${kind}${nums.length > 1 ? ' two' : ''}"><b>${nums.join('·')}</b></i>`;
+        say += `, order ${nums.join(' or ')} moves here` + (kind === ' win' ? ' and takes the treasure' : kind ? ' and sinks it' : '');
+      }
+      h += `<button class="${cls}" data-sq="${sq}" aria-label="${say}">${inner}</button>`;
     }
     el.innerHTML = h;
+    if (ui.fresh && lm && !lm.pass && !matchMedia('(prefers-reduced-motion: reduce)').matches) {   // slide the ship from where it was
+      const a = el.querySelector(`[data-sq="${lm.from}"]`), b = el.querySelector(`[data-sq="${lm.to}"]`), pc = b && b.querySelector('.piece');
+      if (a && pc && pc.animate) {
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        pc.style.zIndex = 6;
+        pc.animate([{ transform: `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' })
+          .onfinish = () => { pc.style.zIndex = ''; };
+      }
+    }
   }
   function renderStrip(el, p) {
     const sel = ui.stage === 'select' && ui.who === p, inPlay = S.phase === 'resolve' || S.phase === 'over';
@@ -247,49 +302,58 @@
     let h = `<div class="who"><span class="dot" style="background:${CSSCOL[p]}"></span><b>${label}</b>${pill}<span class="meta">${meta}</span><span class="sp"></span><span class="meta">${sunk ? sunk + ' sunk' : ''}</span></div><div class="cards">`;
     const avail = new Set(); if (S.phase === 'select') for (const m of S.selections(p)) for (const c of Keys.bitsOf(m)) avail.add(c);
     for (let c = 0; c < R.NCARDS; c++) {
-      let cls = 'card', dis = true;
+      let cls = 'card', dis = true, say = `Order ${R.init[c]}`;
       if (ui.stage === 'setup') { /* all in hand */ }
       else if (inPlay) {
         if (S.picked[p] >> c & 1) {
           if (S.sel[p] >> c & 1) { cls += (ui.actCard === c && S.turn === p ? ' live' : ' picked'); dis = !(S.turn === p && human[p]); }
-          else cls += ' used';
-        } else if (S.hand[p] && !(S.hand[p] >> c & 1)) cls += ' disc';
+          else { cls += ' used'; say += ', carried out'; }
+        } else if (S.hand[p] && !(S.hand[p] >> c & 1)) { cls += ' disc'; say += ', discarded'; }
       } else {
         if (S.faceup[p] >> c & 1) cls += ' picked forced';
-        else if (!avail.has(c)) cls += ' disc';
+        else if (!avail.has(c)) { cls += ' disc'; say += ', discarded'; }
         else if (sel) { dis = false; if (ui.pick.includes(c)) cls += ' picked'; }
       }
-      h += `<button class="${cls}" data-p="${p}" data-c="${c}" ${dis ? 'disabled' : ''} aria-label="Order ${c + 1}">${cardSVG(c, p)}</button>`;
+      if (/ picked| live/.test(cls)) say += ', selected';
+      h += `<button class="${cls}" data-p="${p}" data-c="${c}" ${dis ? 'disabled' : ''} aria-label="${say}">${cardSVG(c, p)}</button>`;
     }
     el.innerHTML = h + '</div>';
     el.classList.toggle('active', sel || (S.phase === 'resolve' && S.turn === p));
   }
   function renderStatus() {
-    const msg = $('msg'), b = $('bAct'); let t = '', sub = '', btn = '', en = true;
+    const msg = $('msg'), b = $('bAct'); let t = '', sub = '', btn = '', en = true, bar = false, ask = '';
     const me = cfg.mode === 'hot' ? NAMES[ui.who] + ': ' : '';
-    if (ui.stage === 'setup') { t = me + 'Arrange your fleet in the home bay.'; sub = 'Tap two bay squares to swap them. The chest is your treasure.'; btn = 'Set sail'; }
+    if (ui.stage === 'setup') { t = me + 'Arrange your fleet in the home bay.'; sub = 'Drag a ship to another bay square, or tap two squares to swap them. The chest is your treasure.'; btn = 'Set sail'; }
     else if (ui.stage === 'select') {
       t = me + (S.faceup[ui.who] ? 'Your last card is played. Pick one more from the rest.' : 'Pick 2 orders for this round.');
       sub = ui.note || 'Tap one of your ships to preview where the picked orders reach.'; btn = 'Lock in'; en = ui.pick.length === 2;
-    } else if (ui.stage === 'wait') { t = 'The computer is choosing its orders...'; }
+    } else if (ui.stage === 'wait') { t = 'The computer is choosing its orders...'; bar = true; }
     else if (ui.stage === 'resolve' && S.phase === 'resolve') {
       sub = ui.note;
       if (!human[S.turn]) t = `${NAMES[S.turn]} is moving...`;
       else {
         const who = cfg.mode === 'hot' ? NAMES[S.turn] + ': ' : '';
-        if (ui.actCard === null) t = who + 'Tap the order you want to carry out.';
-        else {
-          const ms = myMoves(), real = ms.filter(m => !Keys.isPass(m));
-          if (!real.length) { t = who + `Order ${R.init[ui.actCard]} has no legal move.`; btn = 'Discard order'; }
-          else {
-            t = who + (ui.actPiece === null ? `Order ${R.init[ui.actCard]}: tap a ship.` : 'Tap a marked square to move there.');
-            if (ms.length > real.length) btn = 'Skip order';
-          }
+        const ms = myMoves(), real = ms.filter(m => !Keys.isPass(m)), ps = ms.filter(Keys.isPass);
+        const one = ps.length === 1 ? ' ' + R.init[Keys.mCard(ps[0])] : '';
+        if (ui.ask) {
+          t = who + 'Both orders reach that square. Which one?';
+          ask = ui.ask.map(m => `<button class="btn" data-m="${m}">Order ${R.init[Keys.mCard(m)]}</button>`).join('');
+        } else if (!real.length) {
+          t = who + (ps.length > 1 ? 'Neither order has a legal move. Tap the one to discard first.' : `Order${one} has no legal move.`);
+          if (one) btn = 'Discard order' + one;
+        } else {
+          t = who + (ui.actPiece !== null ? 'Tap a marked square to move there.'
+            : ui.actCard === null ? 'Tap a ship to see where your orders take it.' : `Order ${R.init[ui.actCard]}: tap a ship.`);
+          if (ui.actPiece !== null && ui.actCard === null) sub = 'The number on a square is the order that reaches it.';
+          if (one) btn = (R.v.mustMove ? 'Discard order' : 'Skip order') + one;
+          else if (ps.length > 1) sub = 'To skip an order, tap its card first.';
         }
       }
     } else if (ui.stage === 'over') { t = overTitle(); sub = ui.note; }
-    msg.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : '');
+    msg.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : '') + (bar ? `<span class="bar"><i id="prog" style="width:${progress()}%"></i></span>` : '');
+    $('askBox').innerHTML = ask;
     b.hidden = !btn; b.textContent = btn; b.disabled = !en;
+    $('bUndo').hidden = !(cfg.opt.undo && hist.length && ui.stage !== 'setup');
   }
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function overTitle() {
@@ -307,7 +371,16 @@
   }
 
   // --- overlays, settings
-  const show = id => $(id).classList.add('on'), hide = id => $(id).classList.remove('on');
+  let back = null;
+  const show = id => {
+    if (!document.querySelector('.overlay.on')) back = document.activeElement;
+    $(id).classList.add('on'); const f = $(id).querySelector('.x, .btn.primary'); if (f) f.focus();
+  };
+  const hide = id => {
+    if (!$(id).classList.contains('on')) return;
+    $(id).classList.remove('on'); if (back && back.isConnected) back.focus(); back = null;
+  };
+  const DISMISS = ['ovRules', 'ovNew', 'ovOver'];              // sheets that close on Escape or a tap outside
   let coverNext = null;
   function cover(title, text, next) { $('coverTitle').textContent = title; $('coverText').textContent = text; coverNext = next; show('ovCover'); render(); }
   function seg(id, val, on) {
@@ -328,6 +401,7 @@
     $('vTie').value = cfg.v.tieBreak; $('vOnce').checked = !cfg.v.samePieceTwice; $('vPinn').checked = cfg.v.pinnaceTreasure;
     $('vOrder').value = cfg.v.order; $('vGame').value = cfg.v.game;
     $('vBoth').checked = cfg.v.sinkBoth; $('vMust').checked = cfg.v.mustMove; $('vHigh').checked = cfg.v.initiativeHigh;
+    $('oUndo').checked = cfg.opt.undo; $('oDanger').checked = cfg.opt.danger;
     paintMode(); paintSide(); syncNew(); show('ovNew');
   }
 
@@ -340,10 +414,52 @@
     try {
       S = Keys.State.fromJSON(d.S); R = S.R; human = d.human; token++;
       ai = cfg.mode === 'hot' ? null : makeAI(human[0] ? 1 : 0);
-      ui = { stage: 'resolve', who: 0, layout: [defaultLayout(0), defaultLayout(1)], swap: null, pick: [], pending: [null, null], actCard: null, actPiece: null, pv: null, note: '' };
+      ui = { stage: 'resolve', who: 0, layout: [defaultLayout(0), defaultLayout(1)], swap: null, pick: [], pending: [null, null], actCard: null, actPiece: null, ask: null, pv: null, note: '' };
+      hist = [];
       if (S.phase === 'select') beginRound(); else nextTurn();
       return true;
     } catch (e) { return false; }
+  }
+
+  // --- pointer extras: hover or press-and-hold shows which order reaches a square; drag swaps ships during setup
+  function wirePointer() {
+    const board = $('board'); let drag = null, hold = 0;
+    const cellAt = e => { const c = e.target.closest && e.target.closest('.cell'); return c ? +c.dataset.sq : -1; };
+    const light = sq => {
+      const cs = marks.get(sq) || [], p = ui.stage === 'select' ? ui.who : S.turn;
+      document.querySelectorAll('.card.hov').forEach(c => c.classList.remove('hov'));
+      for (const c of cs) { const el = document.querySelector(`.card[data-p="${p}"][data-c="${c}"]`); if (el) el.classList.add('hov'); }
+    };
+    board.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') light(cellAt(e)); });
+    board.addEventListener('pointerleave', () => light(-1));
+    board.addEventListener('focusin', e => light(cellAt(e)));
+    board.addEventListener('pointerdown', e => {
+      const sq = cellAt(e); if (sq < 0) return;
+      if (ui.stage === 'setup' && ui.layout[ui.who].includes(sq)) drag = { sq, x: e.clientX, y: e.clientY, id: e.pointerId, ghost: null, src: null };
+      else if (e.pointerType !== 'mouse' && marks.has(sq)) hold = setTimeout(() => { light(sq); noClick = Infinity; }, 350);
+    });
+    addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+        drag.src = board.querySelector(`[data-sq="${drag.sq}"] .piece`); if (!drag.src) { drag = null; return; }
+        const r = drag.src.getBoundingClientRect(); drag.w = r.width;
+        drag.ghost = drag.src.cloneNode(true); drag.ghost.classList.add('ghost');
+        drag.ghost.style.width = drag.ghost.style.height = r.width + 'px';
+        document.body.appendChild(drag.ghost); drag.src.style.opacity = .3;
+      }
+      drag.ghost.style.left = e.clientX - drag.w / 2 + 'px'; drag.ghost.style.top = e.clientY - drag.w / 2 + 'px';
+    });
+    const end = (e, drop) => {
+      clearTimeout(hold); if (noClick === Infinity) { noClick = Date.now(); light(-1); }
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; if (!d.ghost) return;
+      d.ghost.remove(); noClick = Date.now(); ui.swap = null;
+      const t = drop && document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest('.cell'), sq = c ? +c.dataset.sq : -1;
+      if (sq >= 0 && sq !== d.sq && R.HOME[ui.who].includes(sq)) ui.layout[ui.who] = ui.layout[ui.who].map(x => x === d.sq ? sq : x === sq ? d.sq : x);
+      render();
+    };
+    addEventListener('pointerup', e => end(e, true)); addEventListener('pointercancel', e => end(e, false));
   }
 
   // --- boot
@@ -355,7 +471,17 @@
     paintMode = seg('segMode', () => cfg.mode, v => { cfg.mode = v; });
     paintSide = seg('segSide', () => cfg.side, v => { cfg.side = +v; });
     for (const id of ['vTie', 'vOnce', 'vPinn', 'vBoth', 'vMust', 'vHigh', 'vOrder', 'vGame']) $(id).addEventListener('change', syncNew);
-    $('board').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) tapCell(+c.dataset.sq); });
+    $('board').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c && Date.now() - noClick > 400) tapCell(+c.dataset.sq); });
+    wirePointer();
+    $('askBox').addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(+b.dataset.m); });
+    $('bUndo').addEventListener('click', undo);
+    for (const [id, k] of [['oUndo', 'undo'], ['oDanger', 'danger']]) $(id).addEventListener('change', () => {
+      cfg.opt[k] = $(id).checked; if (!cfg.opt.undo) hist = [];
+      store.set('keys.cfg', cfg); if (S.phase !== 'setup') store.set('keys.game', snapshot()); render();
+    });
+    for (const id of DISMISS) $(id).addEventListener('click', e => { if (e.target === $(id) || e.target.closest('.x')) hide(id); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { const id = DISMISS.find(x => $(x).classList.contains('on')); if (id) hide(id); } });
+    $('jump').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $(b.dataset.go).scrollIntoView({ block: 'start' }); });
     for (const id of ['stripTop', 'stripBot']) $(id).addEventListener('click', e => { const c = e.target.closest('.card'); if (c && !c.disabled) tapCard(+c.dataset.p, +c.dataset.c); });
     $('bAct').addEventListener('click', act);
     $('bNew').addEventListener('click', openNew); $('bCancelNew').addEventListener('click', () => hide('ovNew'));

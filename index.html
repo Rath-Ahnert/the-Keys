@@ -16,6 +16,7 @@
   --text: #e9f0f2;
   --muted: #9fb4be;
   --brass: #d9b36a;
+  --paper: #fff1d6; --wood: #a56b2e; --bark: #3b2a14; --faded: #7a5a33;
   --sea: #bfdde8; --sea-line: #7fa9b8; --open: #0a8fc2;
   --yellow: #f5b301; --yellow-soft: #ffeecb;
   --purple: #8a2be2; --purple-soft: #efd9ff;
@@ -32,33 +33,35 @@ header { display: flex; align-items: center; gap: 10px; }
 h1 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0; letter-spacing: .5px; color: var(--brass); }
 #roundTag { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 header .sp { flex: 1; }
-.btn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 40px; }
-.btn.primary { background: var(--brass); border-color: var(--brass); color: #1b1407; font-weight: 700; }
+.btn, .seg button { background: none; border: solid transparent; border-width: 8px 10px; border-image: url(assets/ui/button_brown.png) 16 20 fill; padding: 2px 4px; min-height: 40px; color: var(--bark); font-weight: 600; }
+.btn.primary, .seg button.on { border-image-source: url(assets/ui/button_red.png); color: var(--paper); font-weight: 700; }
+.btn:active:not(:disabled), .seg button:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: default; }
 
-.strip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 5px; }
-.strip.active { border-color: var(--brass); }
+.strip { border: 10px solid transparent; border-image: url(assets/ui/panel_brown_dark.png) 20 fill; border-radius: 8px; padding: 0 1px 1px; display: flex; flex-direction: column; gap: 5px; color: var(--paper); }
+.strip.active { box-shadow: 0 0 0 2px var(--brass); }
 .who { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 20px; }
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 .who b { font-weight: 700; }
-.who .meta { color: var(--muted); font-variant-numeric: tabular-nums; }
-.pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: var(--brass); color: #1b1407; }
+.who .meta { color: #f0d7ad; font-variant-numeric: tabular-nums; }
+.pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: var(--paper); color: var(--bark); }
 .who .sp { flex: 1; }
 .cards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .card { position: relative; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; aspect-ratio: 1; overflow: hidden; transition: transform .12s, opacity .12s; }
 .card svg { display: block; width: 100%; height: 100%; }
 .card.disc { opacity: .28; }
 .card.back svg { visibility: hidden; }
-.card.back { background: repeating-linear-gradient(45deg, #24475a 0 5px, #1b3a4b 5px 10px); border-color: var(--line); }
+.card.back { background: url(assets/ui/panel_brown_corners_a.png) center / 100% 100%; }
 .card.picked { border-color: var(--text); transform: translateY(-3px); }
 .card.live { border-color: var(--brass); transform: translateY(-3px); box-shadow: 0 0 0 2px rgba(217,179,106,.35); }
+.card.hov { border-color: #fff; transform: translateY(-5px); box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 .card.used { opacity: .5; }
 .card.used::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000; }
 .card.forced::before { content: "last"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; font-weight: 700; text-align: center; background: var(--brass); color: #1b1407; z-index: 1; }
 .card:disabled { cursor: default; }
 
 #boardWrap { flex: 1; min-height: 0; display: grid; place-items: center; }
-#board { display: grid; grid-template-columns: repeat(9, 1fr); background: #244556; border: 3px solid #244556; border-radius: 6px; gap: 1px; }
+#board { touch-action: none; display: grid; grid-template-columns: repeat(9, 1fr); background: #244556; border: 3px solid #244556; border-radius: 6px; gap: 1px; }
 .cell { position: relative; padding: 0; border: 0; background: var(--sea); aspect-ratio: 1; display: grid; place-items: center; }
 .cell.open { background: var(--open); }
 .cell.hy { background: var(--yellow-soft); } .cell.hp { background: var(--purple-soft); }
@@ -66,38 +69,49 @@ header .sp { flex: 1; }
 .cell.occ .chest { inset: auto 2% 2% auto; width: 38%; height: 38%; z-index: 2; }
 .cell.from::before, .cell.to::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.55); }
 .cell.to::before { background: rgba(255,214,90,.75); }
-.cell.tgt::after { content: ""; position: absolute; width: 34%; height: 34%; border-radius: 50%; background: rgba(13,30,44,.55); z-index: 3; }
-.cell.tgt.cap::after { width: 86%; height: 86%; background: none; border: 3px solid #d92d20; }
-.cell.tgt.win::after { width: 86%; height: 86%; background: none; border: 3px dashed #0b7a3b; }
+.cell.danger { background-image: repeating-linear-gradient(45deg, rgba(200,30,30,.38) 0 2px, rgba(200,30,30,.08) 2px 7px); }
+.mk { position: absolute; z-index: 3; width: 46%; height: 46%; border-radius: 99px; background: rgba(13,30,44,.78); color: #fff; font: 700 11px/1 var(--body); display: grid; place-items: center; pointer-events: none; }
+.mk.two { width: 68%; font-size: 10px; }
+.mk b { font-weight: 700; }
+.mk.cap, .mk.win { width: 88%; height: 88%; border-radius: 50%; background: none; border: 3px solid #d92d20; place-items: start; }
+.mk.win { border: 3px dashed #0b7a3b; }
+.mk.cap b, .mk.win b { background: rgba(13,30,44,.88); border-radius: 99px; padding: 2px 4px; margin: -6px 0 0 -6px; font-size: 10px; }
 .piece { position: relative; width: 84%; height: 84%; z-index: 1; display: grid; place-items: center; border: 2px solid rgba(0,0,0,.35); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .piece.round { border-radius: 50%; } .piece.sq { border-radius: 14%; width: 76%; height: 76%; }
 .piece.y { background: var(--yellow); } .piece.p { background: var(--purple); }
 .piece svg { width: 78%; height: 78%; }
 .piece.can { box-shadow: 0 0 0 3px var(--brass), 0 1px 2px rgba(0,0,0,.4); }
 .piece.sel { box-shadow: 0 0 0 3px #fff, 0 0 10px 3px rgba(255,255,255,.8); }
-.piece.moved { animation: pop .35s ease-out; }
-@keyframes pop { from { transform: scale(1.35); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .piece.moved { animation: none; } .card { transition: none; } }
+.piece.ghost { position: fixed; z-index: 20; pointer-events: none; transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 
 #status { min-height: 44px; display: flex; align-items: center; gap: 8px; }
 #msg { flex: 1; font-size: 14px; line-height: 1.25; text-wrap: balance; }
 #msg small { color: var(--muted); display: block; }
+#askBox { display: flex; gap: 6px; } #askBox:empty { display: none; }
+.bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--panel); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brass); transition: width .15s linear; }
 
 .overlay { position: fixed; inset: 0; background: rgba(6,14,20,.82); display: none; place-items: center; padding: 16px; z-index: 10; }
 .overlay.on { display: grid; }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; user-select: text; -webkit-user-select: text; }
-.sheet h2 { font-family: var(--display); font-weight: 400; color: var(--brass); margin: 0; font-size: 24px; text-wrap: balance; }
-.sheet h3 { margin: 6px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.sheet { color: var(--bark); border: 12px solid transparent; border-image: url(assets/ui/panel_brown.png) 24 fill; padding: 8px 10px 10px; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; user-select: text; -webkit-user-select: text; }
+.sheet h2 { font-family: var(--display); font-weight: 400; color: var(--paper); margin: 0; font-size: 22px; text-align: center; text-wrap: balance; background: url(assets/ui/banner_hanging.png) center / 100% 100%; padding: 12px 28px 16px; }
+.sheet h3 { margin: 6px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--faded); }
+.sheet .note { color: var(--faded); } .sheet a { color: inherit; }
 .sheet p, .sheet li { margin: 0; line-height: 1.45; } .sheet ul, .sheet ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { flex: 1 1 auto; background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-height: 40px; }
-.seg button.on { background: var(--brass); border-color: var(--brass); color: #1b1407; font-weight: 700; }
-.row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
-.row label { flex: 1; } .row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--brass); }
-select { font: inherit; background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-width: 60%; }
+.seg button { flex: 1 1 auto; }
+.row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.row label { flex: 1; } .row input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; cursor: pointer; background: url(assets/ui/checkbox_beige_empty.png) center / contain no-repeat; }
+.row input[type=checkbox]:checked { background-image: url(assets/ui/checkbox_beige_checked.png); }
+.row input[type=checkbox]:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
+select { font: inherit; background: #fff8ea; color: var(--bark); border: 2px solid var(--wood); border-radius: 6px; padding: 7px; max-width: 60%; }
 .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .legend { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .note { color: var(--muted); font-size: 13px; }
+.sheet .x { position: sticky; top: 0; align-self: flex-end; margin-bottom: -48px; z-index: 2; min-width: 40px; font-size: 18px; line-height: 1; }
+.jump { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.jump button { background: none; border: 0; padding: 4px 0; color: var(--faded); font-size: 13px; font-weight: 600; text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -109,12 +123,13 @@ select { font: inherit; background: var(--ink); color: var(--text); border: 1px 
   </header>
   <section class="strip" id="stripTop"></section>
   <div id="boardWrap"><div id="board"></div></div>
-  <div id="status"><div id="msg"></div><button class="btn primary" id="bAct" hidden></button></div>
+  <div id="status"><div id="msg" aria-live="polite"></div><div id="askBox"></div><button class="btn" id="bUndo" hidden>Undo</button><button class="btn primary" id="bAct" hidden></button></div>
   <section class="strip" id="stripBot"></section>
 </div>
 
-<div class="overlay" id="ovNew"><div class="sheet">
-  <h2>New game</h2>
+<div class="overlay" id="ovNew"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hNew">
+  <button class="btn x" aria-label="Close">&times;</button>
+  <h2 id="hNew">New game</h2>
   <h3>Opponent</h3>
   <div class="seg" id="segMode"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="hot">Pass &amp; play</button></div>
   <div id="sideBox"><h3>You play</h3>
@@ -132,39 +147,75 @@ select { font: inherit; background: var(--ink); color: var(--text); border: 1px 
   <div class="row"><label for="vMust">Orders must be carried out if possible</label><input type="checkbox" id="vMust"></div>
   <div class="row"><label for="vHigh">Highest initiative total goes first</label><input type="checkbox" id="vHigh"></div>
   <p class="note" id="aiNote"></p>
+  <h3>Interface</h3>
+  <div class="row"><label for="oUndo">Undo button (any number of moves against the computer)</label><input type="checkbox" id="oUndo"></div>
+  <div class="row"><label for="oDanger">Always show squares the enemy's orders can reach</label><input type="checkbox" id="oDanger"></div>
+  <p class="note">These two take effect straight away, without starting a new game.</p>
   <div class="acts"><button class="btn" id="bCancelNew">Cancel</button><button class="btn primary" id="bStart">Start</button></div>
 </div></div>
 
-<div class="overlay" id="ovRules"><div class="sheet">
-  <h2>How to play</h2>
-  <p>Capture the enemy <b>treasure</b> by ending a move on it, or sink both their <b>Sloop</b> and <b>Frigate</b> (the round ships). Square ships are Pinnaces.</p>
-  <h3>Each round</h3>
+<div class="overlay" id="ovRules"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hRules">
+  <button class="btn x" aria-label="Close">&times;</button>
+  <h2 id="hRules">The Keys</h2>
+  <p class="note">An abstract strategy game of piracy in the Florida Keys by Damon Stone. Playtest rules 1.0.2.</p>
+  <nav class="jump" id="jump" aria-label="Sections"><button data-go="rSetup">Setup</button><button data-go="rRound">Round order</button><button data-go="rSelect">Select</button><button data-go="rInit">Initiative</button><button data-go="rResolve">Resolve</button><button data-go="rNew">New round</button><button data-go="rCap">Capturing</button><button data-go="rCards">Orders</button><button data-go="rApp">App notes</button></nav>
+  <h3 id="rOver">Overview</h3>
+  <p>The Keys is played on a 9x9 grid. Each player has the 36 squares closest to them as their claimed territory, and a row of 9 blue squares, the <b>Open Sea</b>, divides the two. Each player has 5 pieces in their color: 1 Sloop, 1 Frigate and 3 Pinnaces.</p>
+  <p>The game is played in a series of rounds. Each round the players select 2 of their 7 Order cards to act as their orders for the round, select which of their pieces the orders apply to, and maneuver around the board trying to capture the other pirate's treasure, or both their Sloop and Frigate, to win the game.</p>
+  <h3 id="rSetup">Setup</h3>
   <ol>
-    <li>Both captains secretly pick 2 of their order cards.</li>
-    <li>Orders are revealed. The lower initiative total goes first; Yellow wins ties.</li>
-    <li>Captains alternate carrying out one order at a time: first, second, first, second.</li>
+    <li>Each player takes all the pieces in their color and places them on any of the six squares of their color which make up their <b>Home Bay</b>, one piece to a square. This can include placing a piece on top of the treasure chest which marks their <b>Home Port</b>.</li>
+    <li>Each player takes the 7 Order cards in their color into their hand.</li>
   </ol>
-  <p>An order moves one ship to any pale square on the card, measured from the ship. Ships jump: nothing blocks them. Landing on an enemy ship sinks it. As written, the same ship may follow both of your orders; with the <b>One order per ship each round</b> variant switched on, your two orders must go to different ships.</p>
-  <p>Used orders stay discarded. When you are down to one card it is played face up, and you take back the other six and add one of them to it.</p>
-  <h3>The seven orders</h3>
+  <h3 id="rRound">Round order</h3>
+  <ol>
+    <li>Select 2 Orders</li>
+    <li>Reveal Orders</li>
+    <li>Determine Initiative</li>
+    <li>First player chooses, resolves, and then discards their first Order</li>
+    <li>Second player resolves and then discards their first Order</li>
+    <li>First player resolves and then discards their second Order</li>
+    <li>Second player resolves and then discards their second Order</li>
+    <li>Begin a new round</li>
+  </ol>
+  <h3 id="rSelect">Select 2 Orders</h3>
+  <p>You must choose 2 Order cards in your hand and place them face down in front of you. If you cannot select 2 Order cards, place the remaining Order card face up, gather your discarded Order cards and choose a second card from among them face down. The players have identical sets of Order cards, with each card appearing only once in a set.</p>
+  <h3 id="rReveal">Reveal Orders</h3>
+  <p>Once both players have chosen their cards, reveal those Orders.</p>
+  <h3 id="rInit">Determine Initiative</h3>
+  <p>Each Order card has an initiative number written in its central square. Whichever player has the lowest sum between their revealed cards is the first player. If both players have the same initiative, the Yellow player goes first.</p>
+  <h3 id="rResolve">Resolve Orders</h3>
+  <ul>
+    <li>The first player selects one of their 2 Order cards (it does not need to be the card with the lowest number) and chooses which piece is following the order. The Order card shows the places a ship can move to relative to its starting position in the card's center. Resolve the Order, then discard that card face up. Any piece can be used to fulfill an order, but only 1 piece can fulfill that order. Pieces do not travel a prescribed path: they can end on any square that matches their Order card, without concern of being blocked by their opponent's pieces.</li>
+    <li>The second player then chooses one of their selected Order cards and does the same.</li>
+    <li>The first player then repeats this with their remaining Order. The same piece can be chosen to fulfill this Order as was chosen for the first.</li>
+    <li>The second player then repeats this with their remaining Order.</li>
+  </ul>
+  <h3 id="rNew">Begin a new round</h3>
+  <p>Discarded Orders are only recovered when a player cannot select two orders to begin a round. If a player has only 1 Order card in their hand at the beginning of a round, they must select that card and place it face up in front of them. They then gather their discarded Order cards, select one of them as the second card and add it face down to the other selected card, as normal in the Select Orders step.</p>
+  <h3 id="rCap">Capturing</h3>
+  <p>A player captures the opposing player's treasure or piece by having one of their own pieces occupy that position at the end of resolving an Order. A captured piece is removed from the board. If a player captures their opponent's Treasure, they immediately win the game. If a player captures both their opponent's Sloop and Frigate (the round pieces), they immediately win the game.</p>
+  <h3 id="rCards">The seven Orders</h3>
   <div class="legend" id="legend"></div>
-  <h3>Readings this app makes</h3>
+  <h3 id="rApp">Not in the written rules</h3>
   <ul class="note">
-    <li>You cannot move onto your own ship. If an order has no legal move it is discarded unused.</li>
+    <li>You cannot move onto your own ship.</li>
+    <li>An order that has a legal move must be carried out. If it has none, it is discarded unused.</li>
     <li>Starting layouts are chosen in secret and revealed together.</li>
     <li>A game that reaches round 60 is called a draw.</li>
-    <li>In the small game (four orders) your hand empties every second round, so that round's two orders are forced, and then all four come back.</li>
+    <li>The New game sheet has optional variants. With all of them left as they start, the game follows the rules above.</li>
+    <li>In the small 7x7 variant (four orders) your hand empties every second round, so that round's two orders are forced, and then all four come back.</li>
   </ul>
-  <p class="note">Game design: Damon Stone (playtest rules 1.0.2). Digital version: Rath.</p>
+  <p class="note">Game design: Damon Stone (playtest rules 1.0.2). Digital version: Rath.<br>Interface art: UI Pack - Adventure by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0).</p>
   <div class="acts"><button class="btn primary" id="bCloseRules">Close</button></div>
 </div></div>
 
-<div class="overlay" id="ovCover"><div class="sheet">
+<div class="overlay" id="ovCover"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
   <h2 id="coverTitle"></h2><p id="coverText"></p>
   <div class="acts"><button class="btn primary" id="bCover">Continue</button></div>
 </div></div>
 
-<div class="overlay" id="ovOver"><div class="sheet">
+<div class="overlay" id="ovOver"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="overTitle">
   <h2 id="overTitle"></h2><p id="overText"></p>
   <div class="acts"><button class="btn" id="bSeeBoard">See the board</button><button class="btn primary" id="bAgain">Play again</button></div>
 </div></div>
