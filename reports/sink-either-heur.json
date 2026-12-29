@@ -1,0 +1,184 @@
+{
+ "variant": "sink-either",
+ "desc": "Sinking Sloop OR Frigate wins",
+ "rules": {
+  "name": "standard",
+  "tieBreak": "yellow",
+  "initiativeHigh": false,
+  "sinkBoth": false,
+  "mustMove": true,
+  "samePieceTwice": true,
+  "pinnaceTreasure": true,
+  "maxRounds": 60,
+  "cards": null
+ },
+ "agent": "heuristic",
+ "K": 5,
+ "stats": {
+  "games": 400,
+  "yellow": 0.8025,
+  "purple": 0.1975,
+  "draw": 0,
+  "seatZ": 12.1,
+  "winTypes": {
+   "sink": 0.82,
+   "treasure": 0.18
+  },
+  "roundsMean": 2.1675,
+  "roundsMedian": 2,
+  "roundsP90": 3,
+  "roundsHist": {
+   "1": 2,
+   "2": 338,
+   "3": 51,
+   "4": 9
+  },
+  "endBy3": 0.9775,
+  "firstInLastRoundWins": 0.8975,
+  "tieRate": 0.39677047289504036,
+  "mixEntropyBits": 0.9080421542548551,
+  "pureShare": 0.2698961937716263,
+  "cardPickShare": [
+   0.2179930795847751,
+   0.19204152249134948,
+   0.11072664359861592,
+   0.04844290657439446,
+   0.10063437139561707,
+   0.14013840830449828,
+   0.1900230680507497
+  ],
+  "cardMoveShare": [
+   0.12042105263157894,
+   0.128,
+   0.10821052631578948,
+   0.04463157894736842,
+   0.13010526315789472,
+   0.1957894736842105,
+   0.2728421052631579
+  ],
+  "cardPassRate": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "winCardShare": [
+   0.4125,
+   0.3675,
+   0.135,
+   0.0325,
+   0.035,
+   0.005,
+   0.0125
+  ],
+  "winPieceShare": [
+   0.2775,
+   0.2275,
+   0.495
+  ],
+  "capturesPerGame": 1.17,
+  "capTypeShare": [
+   0.4252136752136752,
+   0.3141025641025641,
+   0.2606837606837607
+  ],
+  "pieceMoveShare": [
+   0.3549473684210526,
+   0.24842105263157896,
+   0.39663157894736845
+  ],
+  "samePieceBothOrders": 0.34371395617070355,
+  "round1Pairs": [
+   [
+    "6+7",
+    0.48
+   ],
+   [
+    "5+7",
+    0.1525
+   ],
+   [
+    "3+7",
+    0.10375
+   ],
+   [
+    "3+5",
+    0.07375
+   ],
+   [
+    "5+6",
+    0.06125
+   ],
+   [
+    "4+7",
+    0.035
+   ]
+  ],
+  "treasureCovered": {
+   "share": 0.8025,
+   "winRate": 0.5109034267912772
+  }
+ },
+ "probes": [
+  {
+   "name": "rush",
+   "desc": "Ignores defence: only values getting a piece to the enemy treasure.",
+   "score": 0.38333333333333336,
+   "asYellow": 0.6333333333333333,
+   "games": 120
+  },
+  {
+   "name": "hunter",
+   "desc": "Only values sinking ships (material); ignores both treasures.",
+   "score": 0.475,
+   "asYellow": 0.85,
+   "games": 120
+  },
+  {
+   "name": "turtle",
+   "desc": "Only values its own safety: material and keeping threats off its treasure and capital ships.",
+   "score": 0.44166666666666665,
+   "asYellow": 0.5833333333333334,
+   "games": 120
+  },
+  {
+   "name": "lowinit",
+   "desc": "Always plays its lowest-initiative pair (tries to go first every round).",
+   "score": 0,
+   "asYellow": 0,
+   "games": 120
+  },
+  {
+   "name": "highinit",
+   "desc": "Always plays its highest-initiative pair (always the long-range cards).",
+   "score": 0.13333333333333333,
+   "asYellow": 0.21666666666666667,
+   "games": 120
+  },
+  {
+   "name": "pure",
+   "desc": "Never mixes: always plays the single pair with the best average payoff.",
+   "score": 0.55,
+   "asYellow": 0.8333333333333334,
+   "games": 120
+  },
+  {
+   "name": "random",
+   "desc": "Uniformly random legal play.",
+   "score": 0,
+   "asYellow": 0,
+   "games": 120
+  }
+ ],
+ "flags": [
+  "Seat bias: Yellow wins 80.3% vs Purple 19.8% (z = 12.1).",
+  "Blitz: 97.8% of games are over by round 3 (median 2).",
+  "Initiative decides: the winner resolved first in the final round 89.8% of the time.",
+  "Order 4 is rarely picked (4.8%; even share is 14.3%).",
+  "Simple strategy holds up: 'hunter' scores 47.5% against the strong agent.",
+  "Mixing barely matters: never-bluffing 'pure' play scores 55.0%."
+ ]
+}

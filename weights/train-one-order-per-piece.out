@@ -1,0 +1,21 @@
+training 'one-order-per-piece' | 20 generations x 1200 games | 14 workers | K=4
+{"gen":1,"games":1200,"samples":4647,"buffer":4647,"loss":0.3947,"avgRounds":3.87,"yellow":0.573,"draws":0,"vsHeuristic":null,"secs":249.7}
+{"gen":2,"games":1200,"samples":4553,"buffer":9200,"loss":0.3116,"avgRounds":3.79,"yellow":0.692,"draws":0,"vsHeuristic":null,"secs":307.8}
+{"gen":3,"games":1200,"samples":4509,"buffer":13709,"loss":0.3052,"avgRounds":3.76,"yellow":0.706,"draws":0,"vsHeuristic":0.614,"secs":479.2}
+{"gen":4,"games":1200,"samples":4493,"buffer":18202,"loss":0.3017,"avgRounds":3.74,"yellow":0.688,"draws":0,"vsHeuristic":0.614,"secs":327.8}
+{"gen":5,"games":1200,"samples":4506,"buffer":22708,"loss":0.2956,"avgRounds":3.75,"yellow":0.726,"draws":0,"vsHeuristic":0.614,"secs":360.1}
+{"gen":6,"games":1200,"samples":4511,"buffer":27219,"loss":0.2909,"avgRounds":3.76,"yellow":0.705,"draws":0,"vsHeuristic":0.636,"secs":469.6}
+{"gen":7,"games":1200,"samples":4497,"buffer":31716,"loss":0.2856,"avgRounds":3.75,"yellow":0.702,"draws":0,"vsHeuristic":0.636,"secs":316.9}
+{"gen":8,"games":1200,"samples":4462,"buffer":36178,"loss":0.2843,"avgRounds":3.72,"yellow":0.717,"draws":0,"vsHeuristic":0.636,"secs":421.2}
+{"gen":9,"games":1200,"samples":4457,"buffer":40635,"loss":0.277,"avgRounds":3.71,"yellow":0.723,"draws":0,"vsHeuristic":0.679,"secs":467.9}
+{"gen":10,"games":1200,"samples":4443,"buffer":45078,"loss":0.2734,"avgRounds":3.7,"yellow":0.738,"draws":0,"vsHeuristic":0.679,"secs":313.6}
+{"gen":11,"games":1200,"samples":4485,"buffer":49563,"loss":0.2743,"avgRounds":3.74,"yellow":0.727,"draws":0,"vsHeuristic":0.679,"secs":312.1}
+{"gen":12,"games":1200,"samples":4406,"buffer":53969,"loss":0.2693,"avgRounds":3.67,"yellow":0.731,"draws":0,"vsHeuristic":0.732,"secs":463.6}
+{"gen":13,"games":1200,"samples":4452,"buffer":58421,"loss":0.2702,"avgRounds":3.71,"yellow":0.719,"draws":0,"vsHeuristic":0.732,"secs":330.6}
+{"gen":14,"games":1200,"samples":4510,"buffer":62931,"loss":0.2701,"avgRounds":3.76,"yellow":0.708,"draws":0,"vsHeuristic":0.732,"secs":338.5}
+{"gen":15,"games":1200,"samples":4468,"buffer":67399,"loss":0.2665,"avgRounds":3.72,"yellow":0.706,"draws":0,"vsHeuristic":0.725,"secs":476.6}
+{"gen":16,"games":1200,"samples":4438,"buffer":71837,"loss":0.261,"avgRounds":3.7,"yellow":0.752,"draws":0,"vsHeuristic":0.725,"secs":334.5}
+{"gen":17,"games":1200,"samples":4424,"buffer":76261,"loss":0.2631,"avgRounds":3.69,"yellow":0.717,"draws":0,"vsHeuristic":0.725,"secs":333.6}
+{"gen":18,"games":1200,"samples":4421,"buffer":80682,"loss":0.256,"avgRounds":3.68,"yellow":0.73,"draws":0,"vsHeuristic":0.739,"secs":488.5}
+{"gen":19,"games":1200,"samples":4442,"buffer":85124,"loss":0.26,"avgRounds":3.7,"yellow":0.712,"draws":0,"vsHeuristic":0.739,"secs":331.1}
+{"gen":20,"games":1200,"samples":4485,"buffer":89609,"loss":0.2574,"avgRounds":3.74,"yellow":0.728,"draws":0,"vsHeuristic":0.739,"secs":485.9}

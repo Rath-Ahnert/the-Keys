@@ -1,0 +1,193 @@
+{
+ "variant": "second-double+alt",
+ "desc": "First, second, second, first; and ties alternate",
+ "rules": {
+  "name": "standard",
+  "tieBreak": "alternate",
+  "initiativeHigh": false,
+  "sinkBoth": true,
+  "mustMove": true,
+  "samePieceTwice": true,
+  "pinnaceTreasure": true,
+  "maxRounds": 60,
+  "cards": null,
+  "numCards": 7,
+  "size": 9,
+  "pieces": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "order": "abba",
+  "recover": "cycle"
+ },
+ "agent": "heuristic",
+ "K": 5,
+ "stats": {
+  "games": 300,
+  "yellow": 0.7266666666666667,
+  "purple": 0.2733333333333333,
+  "draw": 0,
+  "seatZ": 7.851963660978909,
+  "winTypes": {
+   "treasure": 0.89,
+   "sink": 0.11
+  },
+  "roundsMean": 2.683333333333333,
+  "roundsMedian": 3,
+  "roundsP90": 4,
+  "roundsHist": {
+   "2": 137,
+   "3": 128,
+   "4": 28,
+   "5": 7
+  },
+  "endBy3": 0.8833333333333333,
+  "firstInLastRoundWins": 0.7266666666666667,
+  "tieRate": 0.16645962732919253,
+  "mixEntropyBits": 1.314292134935311,
+  "pureShare": 0.2677018633540373,
+  "cardPickShare": [
+   0.14658385093167703,
+   0.15186335403726708,
+   0.13788819875776398,
+   0.12360248447204969,
+   0.16149068322981366,
+   0.11987577639751552,
+   0.15869565217391304
+  ],
+  "cardMoveShare": [
+   0.07878787878787878,
+   0.14262626262626263,
+   0.138989898989899,
+   0.12202020202020201,
+   0.19555555555555557,
+   0.1288888888888889,
+   0.19313131313131313
+  ],
+  "cardPassRate": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "winCardShare": [
+   0.16666666666666666,
+   0.35333333333333333,
+   0.10333333333333333,
+   0.09666666666666666,
+   0.12333333333333334,
+   0.07666666666666666,
+   0.08
+  ],
+  "winPieceShare": [
+   0.23,
+   0.18333333333333332,
+   0.5866666666666667
+  ],
+  "capturesPerGame": 2.3633333333333333,
+  "capTypeShare": [
+   0.22002820874471085,
+   0.19746121297602257,
+   0.5825105782792666
+  ],
+  "pieceMoveShare": [
+   0.22666666666666666,
+   0.181010101010101,
+   0.5923232323232324
+  ],
+  "samePieceBothOrders": 0.45590062111801244,
+  "round1Pairs": [
+   [
+    "5+7",
+    0.2
+   ],
+   [
+    "3+5",
+    0.105
+   ],
+   [
+    "3+7",
+    0.105
+   ],
+   [
+    "6+7",
+    0.10333333333333333
+   ],
+   [
+    "4+7",
+    0.09833333333333333
+   ],
+   [
+    "5+6",
+    0.095
+   ]
+  ],
+  "treasureCovered": {
+   "share": 0.8216666666666667,
+   "winRate": 0.48884381338742394
+  }
+ },
+ "probes": [
+  {
+   "name": "rush",
+   "desc": "Ignores defence: only values getting a piece to the enemy treasure.",
+   "score": 0.35185185185185186,
+   "asYellow": 0.5925925925925926,
+   "games": 54
+  },
+  {
+   "name": "hunter",
+   "desc": "Only values sinking ships (material); ignores both treasures.",
+   "score": 0.5,
+   "asYellow": 0.7407407407407407,
+   "games": 54
+  },
+  {
+   "name": "turtle",
+   "desc": "Only values its own safety: material and keeping threats off its treasure and capital ships.",
+   "score": 0.3148148148148148,
+   "asYellow": 0.5555555555555556,
+   "games": 54
+  },
+  {
+   "name": "lowinit",
+   "desc": "Always plays its lowest-initiative pair (tries to go first every round).",
+   "score": 0.14814814814814814,
+   "asYellow": 0.18518518518518517,
+   "games": 54
+  },
+  {
+   "name": "highinit",
+   "desc": "Always plays its highest-initiative pair (always the long-range cards).",
+   "score": 0.35185185185185186,
+   "asYellow": 0.4074074074074074,
+   "games": 54
+  },
+  {
+   "name": "pure",
+   "desc": "Never mixes: always plays the single pair with the best average payoff.",
+   "score": 0.4074074074074074,
+   "asYellow": 0.6296296296296297,
+   "games": 54
+  },
+  {
+   "name": "random",
+   "desc": "Uniformly random legal play.",
+   "score": 0,
+   "asYellow": 0,
+   "games": 54
+  }
+ ],
+ "flags": [
+  "Seat bias: Yellow wins 72.7% vs Purple 27.3% (z = 7.9).",
+  "Blitz: 88.3% of games are over by round 3 (median 3).",
+  "One win condition dominates: treasure 89.0%, sinking 11.0%.",
+  "Simple strategy holds up: 'hunter' scores 50.0% against the strong agent."
+ ]
+}

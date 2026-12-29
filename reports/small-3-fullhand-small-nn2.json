@@ -1,0 +1,178 @@
+{
+ "variant": "small-3-fullhand",
+ "desc": "small-3, but all four orders are available every round",
+ "rules": {
+  "name": "standard",
+  "tieBreak": "yellow",
+  "initiativeHigh": false,
+  "sinkBoth": true,
+  "mustMove": true,
+  "samePieceTwice": true,
+  "pinnaceTreasure": true,
+  "maxRounds": 60,
+  "cards": null,
+  "numCards": 4,
+  "size": 7,
+  "pieces": [
+   1,
+   0,
+   1,
+   1,
+   0
+  ],
+  "order": "abab",
+  "recover": "always"
+ },
+ "agent": "neural (gen 24)",
+ "K": 5,
+ "stats": {
+  "games": 1000,
+  "yellow": 0.47,
+  "purple": 0.53,
+  "draw": 0,
+  "seatZ": -1.8973665961010275,
+  "winTypes": {
+   "sink": 0.34,
+   "treasure": 0.66
+  },
+  "roundsMean": 2.43,
+  "roundsMedian": 2,
+  "roundsP90": 3,
+  "roundsHist": {
+   "2": 624,
+   "3": 323,
+   "4": 52,
+   "5": 1
+  },
+  "endBy3": 0.947,
+  "firstInLastRoundWins": 0.461,
+  "tieRate": 0.42098765432098767,
+  "mixEntropyBits": 0.6080997373646863,
+  "pureShare": 0.42345679012345677,
+  "cardPickShare": [
+   0.26152263374485596,
+   0.28940329218106997,
+   0.24012345679012345,
+   0.20895061728395062
+  ],
+  "cardMoveShare": [
+   0.20476251114223865,
+   0.27467209983445817,
+   0.2716159429517382,
+   0.248949446071565
+  ],
+  "cardPassRate": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "winCardShare": [
+   0.246,
+   0.447,
+   0.223,
+   0.084
+  ],
+  "winPieceShare": [
+   0.389,
+   0,
+   0.611
+  ],
+  "capturesPerGame": 2.137,
+  "capTypeShare": [
+   0.17828731867103417,
+   0,
+   0.8217126813289658
+  ],
+  "pieceMoveShare": [
+   0.36661148605628424,
+   0,
+   0.6333885139437158
+  ],
+  "samePieceBothOrders": 0.3409465020576132,
+  "round1Pairs": [
+   [
+    "3+4",
+    0.4965
+   ],
+   [
+    "2+4",
+    0.2695
+   ],
+   [
+    "1+3",
+    0.085
+   ],
+   [
+    "2+3",
+    0.0815
+   ],
+   [
+    "1+4",
+    0.05
+   ],
+   [
+    "1+2",
+    0.0175
+   ]
+  ],
+  "treasureCovered": {
+   "share": 0.839,
+   "winRate": 0.4970202622169249
+  }
+ },
+ "probes": [
+  {
+   "name": "rush",
+   "desc": "Ignores defence: only values getting a piece to the enemy treasure.",
+   "score": 0.14018691588785046,
+   "asYellow": 0.22429906542056074,
+   "games": 214
+  },
+  {
+   "name": "hunter",
+   "desc": "Only values sinking ships (material); ignores both treasures.",
+   "score": 0.22897196261682243,
+   "asYellow": 0.34579439252336447,
+   "games": 214
+  },
+  {
+   "name": "turtle",
+   "desc": "Only values its own safety: material and keeping threats off its treasure and capital ships.",
+   "score": 0.19158878504672897,
+   "asYellow": 0.2616822429906542,
+   "games": 214
+  },
+  {
+   "name": "lowinit",
+   "desc": "Always plays its lowest-initiative pair (tries to go first every round).",
+   "score": 0.08878504672897196,
+   "asYellow": 0.1588785046728972,
+   "games": 214
+  },
+  {
+   "name": "highinit",
+   "desc": "Always plays its highest-initiative pair (always the long-range cards).",
+   "score": 0.1308411214953271,
+   "asYellow": 0.037383177570093455,
+   "games": 214
+  },
+  {
+   "name": "pure",
+   "desc": "Never mixes: always plays the single pair with the best average payoff.",
+   "score": 0.4532710280373832,
+   "asYellow": 0.40186915887850466,
+   "games": 214
+  },
+  {
+   "name": "random",
+   "desc": "Uniformly random legal play.",
+   "score": 0,
+   "asYellow": 0,
+   "games": 214
+  }
+ ],
+ "flags": [
+  "Blitz: 94.7% of games are over by round 3 (median 2)."
+ ]
+}

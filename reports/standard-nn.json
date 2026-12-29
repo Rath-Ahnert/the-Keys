@@ -1,0 +1,184 @@
+{
+ "variant": "standard",
+ "desc": "Rules 1.0.2 as written (ties: Yellow first)",
+ "rules": {
+  "name": "standard",
+  "tieBreak": "yellow",
+  "initiativeHigh": false,
+  "sinkBoth": true,
+  "mustMove": true,
+  "samePieceTwice": true,
+  "pinnaceTreasure": true,
+  "maxRounds": 60,
+  "cards": null
+ },
+ "agent": "neural (gen 24)",
+ "K": 5,
+ "stats": {
+  "games": 600,
+  "yellow": 0.605,
+  "purple": 0.395,
+  "draw": 0,
+  "seatZ": 5.143928459844674,
+  "winTypes": {
+   "treasure": 0.8733333333333333,
+   "sink": 0.12666666666666668
+  },
+  "roundsMean": 3.1133333333333333,
+  "roundsMedian": 3,
+  "roundsP90": 5,
+  "roundsHist": {
+   "2": 168,
+   "3": 265,
+   "4": 105,
+   "5": 55,
+   "6": 7
+  },
+  "endBy3": 0.7216666666666667,
+  "firstInLastRoundWins": 0.9016666666666666,
+  "tieRate": 0.22055674518201285,
+  "mixEntropyBits": 0.9533501290378156,
+  "pureShare": 0.2714132762312634,
+  "cardPickShare": [
+   0.15417558886509636,
+   0.15377408993576017,
+   0.14480728051391864,
+   0.11924518201284796,
+   0.12981798715203427,
+   0.14668094218415417,
+   0.15149892933618844
+  ],
+  "cardMoveShare": [
+   0.1059805759073096,
+   0.1451695348440961,
+   0.13528710172090647,
+   0.10819560402112796,
+   0.14210257284034758,
+   0.17600954165956723,
+   0.1872550690066451
+  ],
+  "cardPassRate": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "winCardShare": [
+   0.19666666666666666,
+   0.5233333333333333,
+   0.175,
+   0.06,
+   0.028333333333333332,
+   0.005,
+   0.011666666666666667
+  ],
+  "winPieceShare": [
+   0.25833333333333336,
+   0.2683333333333333,
+   0.47333333333333333
+  ],
+  "capturesPerGame": 2.171666666666667,
+  "capTypeShare": [
+   0.2924021488871834,
+   0.2908672294704528,
+   0.4167306216423638
+  ],
+  "pieceMoveShare": [
+   0.23888226273641167,
+   0.24007497018231386,
+   0.5210427670812745
+  ],
+  "samePieceBothOrders": 0.38008565310492504,
+  "round1Pairs": [
+   [
+    "6+7",
+    0.5033333333333333
+   ],
+   [
+    "5+6",
+    0.13333333333333333
+   ],
+   [
+    "5+7",
+    0.13
+   ],
+   [
+    "4+7",
+    0.07916666666666666
+   ],
+   [
+    "3+5",
+    0.07083333333333333
+   ],
+   [
+    "3+7",
+    0.0275
+   ]
+  ],
+  "treasureCovered": {
+   "share": 0.8058333333333333,
+   "winRate": 0.48293691830403307
+  }
+ },
+ "probes": [
+  {
+   "name": "rush",
+   "desc": "Ignores defence: only values getting a piece to the enemy treasure.",
+   "score": 0.2523364485981308,
+   "asYellow": 0.3925233644859813,
+   "games": 214
+  },
+  {
+   "name": "hunter",
+   "desc": "Only values sinking ships (material); ignores both treasures.",
+   "score": 0.19158878504672897,
+   "asYellow": 0.3177570093457944,
+   "games": 214
+  },
+  {
+   "name": "turtle",
+   "desc": "Only values its own safety: material and keeping threats off its treasure and capital ships.",
+   "score": 0.1261682242990654,
+   "asYellow": 0.19626168224299065,
+   "games": 214
+  },
+  {
+   "name": "lowinit",
+   "desc": "Always plays its lowest-initiative pair (tries to go first every round).",
+   "score": 0.009345794392523364,
+   "asYellow": 0.009345794392523364,
+   "games": 214
+  },
+  {
+   "name": "highinit",
+   "desc": "Always plays its highest-initiative pair (always the long-range cards).",
+   "score": 0.17289719626168223,
+   "asYellow": 0.18691588785046728,
+   "games": 214
+  },
+  {
+   "name": "pure",
+   "desc": "Never mixes: always plays the single pair with the best average payoff.",
+   "score": 0.49065420560747663,
+   "asYellow": 0.616822429906542,
+   "games": 214
+  },
+  {
+   "name": "random",
+   "desc": "Uniformly random legal play.",
+   "score": 0,
+   "asYellow": 0,
+   "games": 214
+  }
+ ],
+ "flags": [
+  "Seat bias: Yellow wins 60.5% vs Purple 39.5% (z = 5.1).",
+  "Blitz: 72.2% of games are over by round 3 (median 3).",
+  "Initiative decides: the winner resolved first in the final round 90.2% of the time.",
+  "One win condition dominates: treasure 87.3%, sinking 12.7%.",
+  "Mixing barely matters: never-bluffing 'pure' play scores 49.1%."
+ ]
+}

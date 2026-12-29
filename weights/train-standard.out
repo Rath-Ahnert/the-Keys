@@ -1,0 +1,40 @@
+training 'standard' | 24 generations x 1500 games | 14 workers | K=4
+{"gen":1,"games":1500,"samples":4765,"buffer":4765,"loss":0.3704,"avgRounds":3.18,"yellow":0.579,"draws":0,"vsHeuristic":null,"secs":18.7}
+{"gen":2,"games":1500,"samples":4845,"buffer":9610,"loss":0.3081,"avgRounds":3.23,"yellow":0.613,"draws":0,"vsHeuristic":null,"secs":80.5}
+{"gen":3,"games":1500,"samples":4725,"buffer":14335,"loss":0.3061,"avgRounds":3.15,"yellow":0.576,"draws":0,"vsHeuristic":0.75,"secs":93.7}
+{"gen":4,"games":1500,"samples":4747,"buffer":19082,"loss":0.3018,"avgRounds":3.16,"yellow":0.606,"draws":0,"vsHeuristic":0.75,"secs":76.7}
+{"gen":5,"games":1500,"samples":4742,"buffer":23824,"loss":0.3012,"avgRounds":3.16,"yellow":0.606,"draws":0,"vsHeuristic":0.75,"secs":72.2}
+{"gen":6,"games":1500,"samples":4609,"buffer":28433,"loss":0.3054,"avgRounds":3.07,"yellow":0.604,"draws":0,"vsHeuristic":0.732,"secs":118.9}
+{"gen":7,"games":1500,"samples":4585,"buffer":33018,"loss":0.2959,"avgRounds":3.06,"yellow":0.577,"draws":0,"vsHeuristic":0.732,"secs":95.5}
+{"gen":8,"games":1500,"samples":4677,"buffer":37695,"loss":0.3004,"avgRounds":3.12,"yellow":0.623,"draws":0,"vsHeuristic":0.732,"secs":100.1}
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:27232) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Worker]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+{"gen":9,"games":1500,"samples":4565,"buffer":42260,"loss":0.3013,"avgRounds":3.04,"yellow":0.646,"draws":0,"vsHeuristic":0.754,"secs":119.1}
+{"gen":10,"games":1500,"samples":4543,"buffer":46803,"loss":0.2969,"avgRounds":3.03,"yellow":0.61,"draws":0,"vsHeuristic":0.754,"secs":99.5}
+{"gen":11,"games":1500,"samples":4639,"buffer":51442,"loss":0.2966,"avgRounds":3.09,"yellow":0.601,"draws":0,"vsHeuristic":0.754,"secs":96.5}
+{"gen":12,"games":1500,"samples":4569,"buffer":56011,"loss":0.2943,"avgRounds":3.05,"yellow":0.621,"draws":0,"vsHeuristic":0.771,"secs":121.8}
+{"gen":13,"games":1500,"samples":4642,"buffer":60653,"loss":0.2943,"avgRounds":3.09,"yellow":0.601,"draws":0,"vsHeuristic":0.771,"secs":94.5}
+{"gen":14,"games":1500,"samples":4690,"buffer":65343,"loss":0.2943,"avgRounds":3.13,"yellow":0.572,"draws":0,"vsHeuristic":0.771,"secs":100}
+{"gen":15,"games":1500,"samples":4605,"buffer":69948,"loss":0.2918,"avgRounds":3.07,"yellow":0.629,"draws":0,"vsHeuristic":0.775,"secs":117.5}
+{"gen":16,"games":1500,"samples":4581,"buffer":74529,"loss":0.2904,"avgRounds":3.05,"yellow":0.597,"draws":0,"vsHeuristic":0.775,"secs":99.4}
+{"gen":17,"games":1500,"samples":4618,"buffer":79147,"loss":0.288,"avgRounds":3.08,"yellow":0.605,"draws":0,"vsHeuristic":0.775,"secs":92.1}
+{"gen":18,"games":1500,"samples":4591,"buffer":83738,"loss":0.2884,"avgRounds":3.06,"yellow":0.615,"draws":0,"vsHeuristic":0.764,"secs":90.9}
+{"gen":19,"games":1500,"samples":4591,"buffer":88329,"loss":0.2861,"avgRounds":3.06,"yellow":0.622,"draws":0,"vsHeuristic":0.764,"secs":71.2}
+{"gen":20,"games":1500,"samples":4608,"buffer":92937,"loss":0.2862,"avgRounds":3.07,"yellow":0.592,"draws":0,"vsHeuristic":0.764,"secs":76.2}
+{"gen":21,"games":1500,"samples":4714,"buffer":97651,"loss":0.2832,"avgRounds":3.14,"yellow":0.597,"draws":0,"vsHeuristic":0.814,"secs":89.5}
+{"gen":22,"games":1500,"samples":4631,"buffer":102282,"loss":0.2821,"avgRounds":3.09,"yellow":0.595,"draws":0,"vsHeuristic":0.814,"secs":72.3}
+{"gen":23,"games":1500,"samples":4701,"buffer":106983,"loss":0.2831,"avgRounds":3.13,"yellow":0.595,"draws":0,"vsHeuristic":0.814,"secs":71.2}
+{"gen":24,"games":1500,"samples":4680,"buffer":111663,"loss":0.2836,"avgRounds":3.12,"yellow":0.604,"draws":0,"vsHeuristic":0.814,"secs":90.6}
