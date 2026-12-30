@@ -5,63 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Keys</title>
 <meta name="description" content="The Keys, a two-player abstract strategy game by Damon Stone. Play against the computer or pass and play.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  color-scheme: dark;
-  --ink: #0d1e2c;
-  --panel: #16303f;
-  --line: #2b4a5c;
-  --text: #e9f0f2;
-  --muted: #9fb4be;
+  color-scheme: light;
+  --ink: #e9dfc8;
+  --rule: #b9a988;
+  --text: #2a2118;
+  --muted: #6b5840;
   --brass: #d9b36a;
+  --red: #8f2f25;
   --paper: #fff1d6; --wood: #a56b2e; --bark: #3b2a14; --faded: #7a5a33;
   --sea: #bfdde8; --sea-line: #7fa9b8; --open: #0a8fc2;
   --yellow: #f5b301; --yellow-soft: #ffeecb;
   --purple: #8a2be2; --purple-soft: #efd9ff;
-  --display: "IM Fell English SC", "Palatino Linotype", Georgia, serif;
-  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --body: var(--display);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--ink); color: var(--text); font-family: var(--body); font-size: 15px; touch-action: manipulation; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, .cell:focus-visible, .card:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-#app { height: 100%; max-width: 540px; margin: 0 auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
-header { display: flex; align-items: center; gap: 10px; }
-h1 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0; letter-spacing: .5px; color: var(--brass); }
-#roundTag { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-header .sp { flex: 1; }
+button:focus-visible, .cell:focus-visible, .card:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+#wipe { position: fixed; inset: 0; z-index: -1; background: var(--ink); }
+#app { height: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; }
+#bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); }
+.ico { width: 46px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text); display: grid; place-items: center; }
+.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ico:active:not(:disabled) { background: rgba(42,33,24,.12); }
+.ico:disabled { opacity: .3; cursor: default; }
+#roundTag { flex: 1; padding-left: 8px; color: var(--muted); font-size: 14px; font-style: italic; font-variant-numeric: tabular-nums; }
+#bAct { min-width: 120px; }
 .btn, .seg button { background: none; border: solid transparent; border-width: 8px 10px; border-image: url(assets/ui/button_brown.png) 16 20 fill; padding: 2px 4px; min-height: 40px; color: var(--bark); font-weight: 600; }
 .btn.primary, .seg button.on { border-image-source: url(assets/ui/button_red.png); color: var(--paper); font-weight: 700; }
 .btn:active:not(:disabled), .seg button:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: default; }
 
-.strip { border: 10px solid transparent; border-image: url(assets/ui/panel_brown_dark.png) 20 fill; border-radius: 8px; padding: 0 1px 1px; display: flex; flex-direction: column; gap: 5px; color: var(--paper); }
-.strip.active { box-shadow: 0 0 0 2px var(--brass); }
-.who { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 20px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.strip { padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+#stripTop .cards { padding: 0 14px; }
+.who { display: flex; align-items: baseline; gap: 8px; font-size: 14px; min-height: 20px; }
 .who b { font-weight: 700; }
-.who .meta { color: #f0d7ad; font-variant-numeric: tabular-nums; }
-.pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: var(--paper); color: var(--bark); }
+.strip.active .who b { box-shadow: 0 2px 0 var(--red); }
+.who .meta { color: var(--muted); font-variant-numeric: tabular-nums; }
 .who .sp { flex: 1; }
 .cards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.card { position: relative; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; aspect-ratio: 1; overflow: hidden; transition: transform .12s, opacity .12s; }
+.card { position: relative; padding: 0; border: 2px solid rgba(42,33,24,.3); border-radius: 6px; background: none; aspect-ratio: 1; overflow: hidden; transition: transform .12s, opacity .12s; }
 .card svg { display: block; width: 100%; height: 100%; }
 .card.disc { opacity: .28; }
 .card.back svg { visibility: hidden; }
 .card.back { background: url(assets/ui/panel_brown_corners_a.png) center / 100% 100%; }
 .card.picked { border-color: var(--text); transform: translateY(-3px); }
-.card.live { border-color: var(--brass); transform: translateY(-3px); box-shadow: 0 0 0 2px rgba(217,179,106,.35); }
-.card.hov { border-color: #fff; transform: translateY(-5px); box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
+.card.live { border-color: var(--red); transform: translateY(-3px); box-shadow: 0 0 0 2px rgba(143,47,37,.3); }
+.card.hov { border-color: var(--text); transform: translateY(-5px); box-shadow: 0 0 0 3px rgba(42,33,24,.35); }
 .card.used { opacity: .5; }
 .card.used::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000; }
-.card.forced::before { content: "last"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; font-weight: 700; text-align: center; background: var(--brass); color: #1b1407; z-index: 1; }
+.card.forced::before { content: "last"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; font-weight: 700; text-align: center; background: var(--red); color: var(--paper); z-index: 1; }
 .card:disabled { cursor: default; }
 
-#boardWrap { flex: 1; min-height: 0; display: grid; place-items: center; }
-#board { touch-action: none; display: grid; grid-template-columns: repeat(9, 1fr); background: #244556; border: 3px solid #244556; border-radius: 6px; gap: 1px; }
+#boardWrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+#board { touch-action: none; display: grid; grid-template-columns: repeat(9, 1fr); background: #244556; border: 2px solid #244556; gap: 1px; }
 .cell { position: relative; padding: 0; border: 0; background: var(--sea); aspect-ratio: 1; display: grid; place-items: center; }
 .cell.open { background: var(--open); }
 .cell.hy { background: var(--yellow-soft); } .cell.hp { background: var(--purple-soft); }
@@ -85,14 +86,14 @@ header .sp { flex: 1; }
 .piece.ghost { position: fixed; z-index: 20; pointer-events: none; transform: scale(1.15); }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 
-#status { min-height: 44px; display: flex; align-items: center; gap: 8px; }
-#msg { flex: 1; font-size: 14px; line-height: 1.25; text-wrap: balance; }
+#status { flex: 1; align-self: stretch; min-height: 56px; padding: 4px 10px 0; display: flex; align-items: center; gap: 8px; }
+#msg { flex: 1; font-size: 15px; line-height: 1.25; text-wrap: balance; }
 #msg small { color: var(--muted); display: block; }
 #askBox { display: flex; gap: 6px; } #askBox:empty { display: none; }
-.bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--panel); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--brass); transition: width .15s linear; }
+.bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--red); transition: width .15s linear; }
 
-.overlay { position: fixed; inset: 0; background: rgba(6,14,20,.82); display: none; place-items: center; padding: 16px; z-index: 10; }
+.overlay { position: fixed; inset: 0; background: rgba(42,33,24,.72); display: none; place-items: center; padding: 16px; z-index: 10; }
 .overlay.on { display: grid; }
 .sheet { color: var(--bark); border: 12px solid transparent; border-image: url(assets/ui/panel_brown.png) 24 fill; padding: 8px 10px 10px; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; user-select: text; -webkit-user-select: text; }
 .sheet h2 { font-family: var(--display); font-weight: 400; color: var(--paper); margin: 0; font-size: 22px; text-align: center; text-wrap: balance; background: url(assets/ui/banner_hanging.png) center / 100% 100%; padding: 12px 28px 16px; }
@@ -115,16 +116,19 @@ select { font: inherit; background: #fff8ea; color: var(--bark); border: 2px sol
 </style>
 </head>
 <body>
+<div id="wipe" aria-hidden="true"></div>
 <div id="app">
-  <header>
-    <h1>The Keys</h1><span id="roundTag"></span><span class="sp"></span>
-    <button class="btn" id="bRules">Rules</button>
-    <button class="btn" id="bNew">New game</button>
-  </header>
   <section class="strip" id="stripTop"></section>
-  <div id="boardWrap"><div id="board"></div></div>
-  <div id="status"><div id="msg" aria-live="polite"></div><div id="askBox"></div><button class="btn" id="bUndo" hidden>Undo</button><button class="btn primary" id="bAct" hidden></button></div>
+  <div id="boardWrap"><div id="board"></div>
+  <div id="status"><div id="msg" aria-live="polite"></div><div id="askBox"></div></div></div>
   <section class="strip" id="stripBot"></section>
+  <nav id="bar" aria-label="Game">
+    <button class="ico" id="bNew" aria-label="New game and options" title="New game and options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="ico" id="bRules" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19.500"/></svg></button>
+    <button class="ico" id="bUndo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <span id="roundTag"></span>
+    <button class="btn primary" id="bAct" hidden></button>
+  </nav>
 </div>
 
 <div class="overlay" id="ovNew"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hNew">
@@ -150,7 +154,6 @@ select { font: inherit; background: #fff8ea; color: var(--bark); border: 2px sol
   <h3>Interface</h3>
   <div class="row"><label for="oUndo">Undo button (any number of moves against the computer)</label><input type="checkbox" id="oUndo"></div>
   <div class="row"><label for="oDanger">Always show squares the enemy's orders can reach</label><input type="checkbox" id="oDanger"></div>
-  <p class="note">These two take effect straight away, without starting a new game.</p>
   <div class="acts"><button class="btn" id="bCancelNew">Cancel</button><button class="btn primary" id="bStart">Start</button></div>
 </div></div>
 

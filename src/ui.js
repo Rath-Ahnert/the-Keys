@@ -217,13 +217,29 @@
   }
 
   // --- render
+  const TINT = ['#ecdfae', '#ddd0e8'], PAPER = '#e9dfc8';
+  let tint = PAPER;
+  function setTint() {
+    const split = ui.stage === 'select' || ui.stage === 'wait';
+    const p = split || ui.stage === 'over' ? -1 : S.phase === 'resolve' ? S.turn : ui.who;
+    let col = p === 0 || p === 1 ? TINT[p] : PAPER;
+    if (split) {
+      const r = $('board').getBoundingClientRect(), y = Math.round(r.top + r.height / 2) || '50%', b = bottom();
+      col = `linear-gradient(${TINT[1 - b]} ${y}px, ${TINT[b]} ${y}px)`;
+    }
+    if (col === tint) return;
+    const w = $('wipe'); document.body.style.background = tint; w.style.background = tint = col;
+    if (!w.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = split ? 'inset(0 50% 0 50%)' : p === bottom() ? 'inset(100% 0 0 0)' : p < 0 ? 'inset(0 50% 0 50%)' : 'inset(0 0 100% 0)';
+    w.animate([{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }], { duration: 380, easing: 'ease-out' });
+  }
   function render() {
     const a = document.activeElement, d = a && a.dataset;
     const keep = !d ? null : d.sq !== undefined ? `.cell[data-sq="${d.sq}"]` : d.c !== undefined ? `.card[data-p="${d.p}"][data-c="${d.c}"]` : null;
     $('roundTag').textContent = S.round ? 'Round ' + S.round : 'Setup';
     renderBoard(); const b = bottom();
     renderStrip($('stripTop'), 1 - b); renderStrip($('stripBot'), b);
-    renderStatus(); ui.fresh = false;
+    renderStatus(); setTint(); ui.fresh = false;
     if (keep) { const el = document.querySelector(keep); if (el && !el.disabled) el.focus(); }
   }
   // Squares the other fleet's revealed orders can still reach.
@@ -292,14 +308,14 @@
   }
   function renderStrip(el, p) {
     const sel = ui.stage === 'select' && ui.who === p, inPlay = S.phase === 'resolve' || S.phase === 'over';
-    const label = cfg.mode === 'hot' ? NAMES[p] : (human[p] ? `${NAMES[p]} (you)` : `${NAMES[p]} (computer)`);
+    const label = cfg.mode === 'hot' ? NAMES[p] : `${NAMES[p]}, ${human[p] ? 'you' : 'computer'}`;
     let meta = '', pill = '';
     if (inPlay && S.picked[p]) {
       const cs = Keys.bitsOf(S.picked[p]).map(c => R.init[c]);
-      meta = `${cs.join(' + ')} = ${R.sum[S.picked[p]]}`; pill = `<span class="pill">${S.first === p ? '1st' : '2nd'}</span>`;
+      meta = `${cs.join(' + ')} = ${R.sum[S.picked[p]]}`; pill = `<span class="meta">${S.first === p ? 'moves 1st' : 'moves 2nd'}</span>`;
     } else if (S.phase === 'select') meta = `${Keys.POP[S.hand[p]] || R.NCARDS} in hand`;
     const sunk = [0, 1, 2, 3, 4].filter(i => S.round && R.v.pieces[i] && S.pos[p * 5 + i] < 0).length;
-    let h = `<div class="who"><span class="dot" style="background:${CSSCOL[p]}"></span><b>${label}</b>${pill}<span class="meta">${meta}</span><span class="sp"></span><span class="meta">${sunk ? sunk + ' sunk' : ''}</span></div><div class="cards">`;
+    let h = `<div class="who"><b>${label}</b>${pill}<span class="meta">${meta}</span><span class="sp"></span><span class="meta">${sunk ? sunk + ' sunk' : ''}</span></div><div class="cards">`;
     const avail = new Set(); if (S.phase === 'select') for (const m of S.selections(p)) for (const c of Keys.bitsOf(m)) avail.add(c);
     for (let c = 0; c < R.NCARDS; c++) {
       let cls = 'card', dis = true, say = `Order ${R.init[c]}`;
@@ -326,7 +342,7 @@
     if (ui.stage === 'setup') { t = me + 'Arrange your fleet in the home bay.'; sub = 'Drag a ship to another bay square, or tap two squares to swap them. The chest is your treasure.'; btn = 'Set sail'; }
     else if (ui.stage === 'select') {
       t = me + (S.faceup[ui.who] ? 'Your last card is played. Pick one more from the rest.' : 'Pick 2 orders for this round.');
-      sub = ui.note || 'Tap one of your ships to preview where the picked orders reach.'; btn = 'Lock in'; en = ui.pick.length === 2;
+      sub = ui.note; btn = 'Lock in'; en = ui.pick.length === 2;
     } else if (ui.stage === 'wait') { t = 'The computer is choosing its orders...'; bar = true; }
     else if (ui.stage === 'resolve' && S.phase === 'resolve') {
       sub = ui.note;
@@ -353,7 +369,7 @@
     msg.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : '') + (bar ? `<span class="bar"><i id="prog" style="width:${progress()}%"></i></span>` : '');
     $('askBox').innerHTML = ask;
     b.hidden = !btn; b.textContent = btn; b.disabled = !en;
-    $('bUndo').hidden = !(cfg.opt.undo && hist.length && ui.stage !== 'setup');
+    $('bUndo').hidden = !cfg.opt.undo; $('bUndo').disabled = !(hist.length && ui.stage !== 'setup');
   }
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function overTitle() {
@@ -464,7 +480,7 @@
 
   // --- boot
   function fit() {
-    const w = $('boardWrap'), side = Math.floor(Math.min(w.clientWidth, w.clientHeight));
+    const w = $('boardWrap'), side = Math.floor(Math.min(w.clientWidth, w.clientHeight - 56));
     if (side > 0) $('board').style.width = side + 'px';
   }
   function boot(hot) {
@@ -489,7 +505,7 @@
     $('bRules').addEventListener('click', () => show('ovRules')); $('bCloseRules').addEventListener('click', () => hide('ovRules'));
     $('bCover').addEventListener('click', () => { hide('ovCover'); const n = coverNext; coverNext = null; if (n) n(); });
     $('bAgain').addEventListener('click', newGame); $('bSeeBoard').addEventListener('click', () => hide('ovOver'));
-    addEventListener('resize', fit);
+    addEventListener('resize', () => { fit(); if (S) setTint(); });
     const saved = (hot && hot.S !== undefined) ? hot : store.get('keys.game');
     const c0 = store.get('keys.cfg'); if (c0) cfg = Object.assign(cfg, c0, { v: Object.assign({}, DEF_V, c0.v) });
     // Settings version 3: start from the rules as written. Rules and any unfinished game saved by earlier versions are reset once.
